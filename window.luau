@@ -1571,20 +1571,22 @@ local function find_card(cx: WindowCx): (PaneInfo?, number?)
 	return nil, focused
 end
 
--- Glance size in cells: wide enough for a meter row, one line per row the model will draw.
+-- Glance size in cells: wide enough for a meter row plus room for each row the model will draw.
+-- Rows render taller than one terminal line (chips, meters, gaps), so each counts as two cells on
+-- top of a fixed allowance for the title bar, chip row, rules and footer; the layout clamps it.
 local function card_size(m: CardModel): { number }
-	local rows = 4 -- head, rule, footer, padding
+	local lines = 0
 	for _, p in m.providers do
 		if p.id == (m.active or "") then
-			rows += math.max(#p.windows, 1)
+			lines += math.max(#p.windows, 1)
 		end
 	end
 	for _, present in { m.context ~= nil, m.budget ~= nil, m.cost ~= nil, m.kube ~= nil, m.aws ~= nil } do
 		if present then
-			rows += 1
+			lines += 1
 		end
 	end
-	return { 58, rows + 2 }
+	return { 66, 10 + lines * 2 }
 end
 
 -- Opens the card floating in the top-right corner over the focused tiled pane.
